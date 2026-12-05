@@ -8,6 +8,7 @@ import base64
 import difflib
 import io
 import json
+import os
 import re
 import uuid
 from datetime import datetime, timezone
@@ -305,11 +306,12 @@ def validate_dataframe(df, existing_df, lithology_categories):
     return report, data
 
 
-def staging_configured(secrets):
-    try:
-        return bool(secrets['STAGING_GITHUB_TOKEN'] and secrets['STAGING_GITHUB_REPO'])
-    except Exception:
-        return False
+def staging_config(secrets=None):
+    """Return staging credentials, preferring runtime environment variables."""
+    secrets = secrets or {}
+    token = os.environ.get('STAGING_GITHUB_TOKEN') or secrets.get('STAGING_GITHUB_TOKEN')
+    repo = os.environ.get('STAGING_GITHUB_REPO') or secrets.get('STAGING_GITHUB_REPO')
+    return token, repo
 
 
 def _gh(method, url, token, **kwargs):
