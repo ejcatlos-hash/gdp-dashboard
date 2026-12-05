@@ -36,7 +36,7 @@ Setup:
 
 1. Create a private repository for staging (for example `gdp-dashboard-submissions`) and watch it so issue notifications reach you.
 2. Create a fine-grained token limited to that repository with **Contents: read/write** and **Issues: read/write**.
-3. In Streamlit Cloud, open **Settings > Secrets** and add:
+3. Configure `STAGING_GITHUB_TOKEN` and `STAGING_GITHUB_REPO` for the running app. In Streamlit Cloud, open **Settings > Secrets** and add:
 
 ```toml
 STAGING_GITHUB_TOKEN = "github_pat_..."
@@ -44,3 +44,5 @@ STAGING_GITHUB_REPO = "your-user/gdp-dashboard-submissions"
 ```
 
 Until these secrets exist, the tab still validates files but the submit button stays disabled.
+
+The app also accepts these values as environment variables. Environment variables take precedence over Streamlit secrets, so a deployment can inject an updated token without changing the app code. A GitHub Actions secret is only available to Actions workflows; it must be explicitly passed into the running app's environment by your deployment platform to be used here.

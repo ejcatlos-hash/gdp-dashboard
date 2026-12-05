@@ -1,4 +1,5 @@
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 import submission
 import pandas as pd
 import plotly.express as px
@@ -1908,7 +1909,12 @@ with submit_tab:
                 'I have the right to share these data and agree to their release under the database license.',
                 key='sub_consent'
             )
-            configured = submission.staging_configured(st.secrets)
+            try:
+                secrets = st.secrets
+            except StreamlitSecretNotFoundError:
+                secrets = {}
+            staging_token, staging_repo = submission.staging_config(secrets)
+            configured = bool(staging_token and staging_repo)
             if not configured:
                 st.info('Submissions are not yet enabled on this site (staging is not configured).')
             can_submit = report.ok and not meta_errors and warnings_ok and consent and configured
@@ -1925,7 +1931,7 @@ with submit_tab:
                             'repository_link': sub_repo.strip(), 'notes': sub_notes.strip(),
                             'rows': len(sub_df), 'warnings': len(report.warnings),
                         },
-                        st.secrets['STAGING_GITHUB_TOKEN'], st.secrets['STAGING_GITHUB_REPO'],
+                        staging_token, staging_repo,
                     )
                     st.session_state['sub_count'] = st.session_state.get('sub_count', 0) + 1
                     st.success(f'Thank you! Submission {sub_id} was received and is awaiting curator review.')
